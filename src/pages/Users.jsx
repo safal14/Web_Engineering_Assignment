@@ -1,43 +1,36 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useLocalStorage } from '../hooks/useLocalStorage.js';
-
-export const USERS = [
-  { id: 1, name: 'Aarav Sharma', email: 'aarav@example.com' },
-  { id: 2, name: 'Sita Thapa', email: 'sita@example.com' },
-  { id: 3, name: 'Ram Gurung', email: 'ram@example.com' },
-];
+import UserCard from '../components/UserCard';
+import { Card } from '../components/ui';
 
 export default function Users() {
-  const [search, setSearch] = useLocalStorage('userSearch', '');
-  const [width, setWidth] = useState(window.innerWidth);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    fetch('https://jsonplaceholder.typicode.com/users')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load users');
+        return res.json();
+      })
+      .then(setUsers)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
-  const filtered = USERS.filter((u) =>
-    u.name.toLowerCase().includes(search.toLowerCase())
-  );
+  if (loading) return <p className="text-muted">Loading users…</p>;
+  if (error) return <Card role="alert">Error: {error}</Card>;
 
   return (
-    <>
-      <h1>Users</h1>
-      <p>Viewport width: {width}px</p>
-      <input
-        placeholder="Search users..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      <ul>
-        {filtered.map((u) => (
+    <section>
+      <h1 className="mb-6 text-3xl font-bold">Users</h1>
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {users.map((u) => (
           <li key={u.id}>
-            <Link to={`/users/${u.id}`}>{u.name}</Link>
+            <UserCard user={u} />
           </li>
         ))}
       </ul>
-    </>
+    </section>
   );
 }
