@@ -14,6 +14,7 @@ export default function Layout() {
           </NavLink>
           <NavLink
             to="/users"
+            onMouseEnter={() => import('../pages/Users.jsx')}
             className="text-muted hover:text-fg focus-visible:outline-2 focus-visible:outline-primary"
           >
             Users
