@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card } from '../components/ui';
 
@@ -8,6 +9,13 @@ const features = [
 ];
 
 export default function Home() {
+  const [Devtools, setDevtools] = useState(null);
+
+  async function loadDevtools() {
+    const module = await import('@tanstack/react-query-devtools');
+    setDevtools(() => module.ReactQueryDevtools);
+  }
+
   return (
     <>
       <section className="flex flex-col items-start gap-6 py-8 md:flex-row md:items-center md:justify-between">
@@ -30,6 +38,13 @@ export default function Home() {
             <p className="text-muted">{f.text}</p>
           </Card>
         ))}
+      </section>
+
+      <section className="mt-6">
+        <Button variant="ghost" onClick={loadDevtools} disabled={Boolean(Devtools)}>
+          {Devtools ? 'Query tools loaded' : 'Load query tools'}
+        </Button>
+        {Devtools && <Devtools initialIsOpen />}
       </section>
     </>
   );
