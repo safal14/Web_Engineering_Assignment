@@ -1,32 +1,17 @@
-import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button, Card } from '../components/ui';
+import { useUser } from '../hooks/useUsers.js';
 
 export default function UserDetail() {
   const { id } = useParams();
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { data: user, isPending, isError, error } = useUser(id);
 
-  useEffect(() => {
-    setLoading(true);
-    setError(null);
-    fetch(`https://jsonplaceholder.typicode.com/users/${id}`)
-      .then((res) => {
-        if (!res.ok) throw new Error('User not found');
-        return res.json();
-      })
-      .then(setUser)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
-  }, [id]);
+  if (isPending) return <p className="text-muted" role="status">Loading user…</p>;
 
-  if (loading) return <p className="text-muted">Loading…</p>;
-
-  if (error || !user) {
+  if (isError || !user) {
     return (
       <Card role="alert">
-        <p className="mb-4">{error || 'User not found.'}</p>
+        <p className="mb-4">{error?.message || 'User not found.'}</p>
         <Link to="/users">
           <Button variant="ghost">Back to users</Button>
         </Link>
